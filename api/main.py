@@ -13,6 +13,8 @@ from bson import ObjectId
 from pydantic import BaseModel
 from datetime import datetime
 from api.redis_service import RedisService
+from neo4j.exceptions import DriverError, Neo4jError
+from api.neo4j_service import Neo4jService
 
 
 # =========================
@@ -29,9 +31,15 @@ load_dotenv(env_path)
 MONGODB_URI = os.getenv("MONGODB_URI")
 REDIS_URL = os.getenv("REDIS_URL", "redis://localhost:6379")
 SESSION_TTL_SECONDS = int(os.getenv("SESSION_TTL_SECONDS", "1800"))
+NEO4J_URI = os.getenv("NEO4J_URI")
+NEO4J_USERNAME = os.getenv("NEO4J_USERNAME")
+NEO4J_PASSWORD = os.getenv("NEO4J_PASSWORD")
 
 if not MONGODB_URI:
     raise ValueError("MONGODB_URI não encontrada no database/.env")
+
+if not (NEO4J_URI and NEO4J_USERNAME and NEO4J_PASSWORD):
+    raise ValueError("NEO4J_URI, NEO4J_USERNAME e NEO4J_PASSWORD não encontradas no .env")
 
 cliente = MongoClient(MONGODB_URI)
 
@@ -40,6 +48,7 @@ banco = cliente["caderno_erros"]
 erros = banco["erros"]
 usuarios = banco["usuarios"]
 redis_service = RedisService(REDIS_URL)
+neo4j_service = Neo4jService(NEO4J_URI, NEO4J_USERNAME, NEO4J_PASSWORD)
 bearer_scheme = HTTPBearer()
 
 
@@ -58,6 +67,7 @@ async def lifespan(_: FastAPI):
             redis_service.remember_email(user["email"].lower())
     yield
     redis_service.close()
+    neo4j_service.close()
 
 
 app = FastAPI(
@@ -297,3 +307,38 @@ def registrar_revisao(erro_id: str, revisao: Revisao):
     return {
         "mensagem": "Revisão registrada com sucesso!"
     }
+
+# =========================
+# GRAFO NO NEO4J
+# =========================
+
+@app.post("/grafo/sincronizar", dependencies=[Depends(sessao_atual)])
+def sincronizar_grafo():
+    """Recria o grafo no Neo4j a partir dos erros que estão no MongoDB."""
+    documentos = list(erros.find())
+    try:
+        resultado = neo4j_service.sincronizar(documentos)
+    except (DriverError, Neo4jError):
+        raise HTTPException(status_code=503, detail="Neo4j indisponível")
+    return {"mensagem": "Grafo sincronizado com sucesso!", **resultado}
+
+
+@app.get("/grafo/resumo", dependencies=[Depends(sessao_atual)])
+def resumo_grafo():
+    """Quantidade de nós e relacionamentos por tipo."""
+    try:
+        return neo4j_service.resumo()
+    except (DriverError, Neo4jError):
+        raise HTTPException(status_code=503, detail="Neo4j indisponível")
+
+
+@app.get("/grafo/assuntos/{assunto}/pre-requisitos", dependencies=[Depends(sessao_atual)])
+def pre_requisitos_do_assunto(assunto: str):
+    """Assuntos que são base do informado e os que ele libera."""
+    try:
+        resultado = neo4j_service.pre_requisitos(assunto)
+    except (DriverError, Neo4jError):
+        raise HTTPException(status_code=503, detail="Neo4j indisponível")
+    if not resultado:
+        raise HTTPException(status_code=404, detail="Assunto não encontrado no grafo")
+    return resultado
