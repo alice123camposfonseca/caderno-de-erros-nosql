@@ -74,6 +74,81 @@ Ela abrirá uma tela de login. Entre com `ana@email.com` e `senha123`.
 O token da sessão fica somente na sessão do navegador e o botão **Sair**
 invalida a chave correspondente no Redis.
 
+# Neo4j: grafo de relacionamentos
+
+Foi adicionado um grafo no Neo4j Aura sem substituir o MongoDB, que continua como fonte dos dados. O grafo é montado a partir dos erros cadastrados e representa as conexões entre usuários, erros, assuntos, disciplinas e palavras-chave.
+
+**Por que um grafo?** No MongoDB, uma tag como "MongoDB" é um texto repetido dentro de cada documento. No grafo ela é um único nó, e os erros que a usam apontam para ele. Assim, a ligação entre erros diferentes fica guardada como relacionamento, sem precisar de agregação.
+
+## Modelo
+
+```
+(Usuario)-[:COMETEU]->(Erro)-[:SOBRE]->(Assunto)-[:PERTENCE_A]->(Disciplina)
+                        |                  |
+                        |                  +-[:PRE_REQUISITO_DE]->(Assunto)
+                        +-[:TEM_PALAVRA_CHAVE]->(PalavraChave)
+```
+
+| Vértice | Origem | Propriedades |
+|---|---|---|
+| `Usuario` | campo `usuarioEmail` | `email` |
+| `Erro` | documento da coleção `erros` | `mongo_id`, `descricao`, `tipo`, `dificuldade`, `quantidadeErros`, `status` |
+| `Assunto` | campo `assunto` | `nome`, `disciplina` |
+| `Disciplina` | campo `materia` | `nome` |
+| `PalavraChave` | itens de `tags` | `nome` |
+
+| Relacionamento | Significado |
+|---|---|
+| `COMETEU` | usuário cometeu o erro |
+| `SOBRE` | erro trata de um assunto |
+| `PERTENCE_A` | assunto pertence a uma disciplina |
+| `TEM_PALAVRA_CHAVE` | erro marcado com a tag |
+| `PRE_REQUISITO_DE` | assunto é base de outro |
+
+O erro é um nó e as revisões não viram nós: continuam embutidas no documento do MongoDB, e o nó guarda o `mongo_id` para voltar a ele. Foram criadas constraints de unicidade em todos os tipos de nó (o `Assunto` é único pelo par nome + disciplina).
+
+## Como executar
+
+1. Crie uma instância gratuita no [Neo4j Aura](https://console.neo4j.io) e preencha no `.env` as variáveis `NEO4J_URI`, `NEO4J_USERNAME` e `NEO4J_PASSWORD` (modelo no `.env.example`).
+2. `pip install -r requirements.txt`
+3. `python database/criar_banco.py` (os exemplos agora incluem o campo `usuarioEmail`)
+4. `python database/criar_grafo.py` (cria as constraints)
+5. `python database/carregar_grafo.py` (lê o MongoDB e monta o grafo; pode ser repetido sem duplicar dados)
+
+> Em redes que interceptam o TLS, a conexão pode falhar com `CERTIFICATE_VERIFY_FAILED`. Nesse caso, use `neo4j+ssc://` no `NEO4J_URI`.
+
+## Consultas de exemplo
+
+```cypher
+// Grafo completo
+MATCH p = (u:Usuario)-[:COMETEU]->(e:Erro)-[:SOBRE]->(a:Assunto)-[:PERTENCE_A]->(d:Disciplina)
+RETURN p
+
+// Erros conectados por palavras-chave em comum
+MATCH p = (e1:Erro)-[:TEM_PALAVRA_CHAVE]->(k:PalavraChave)<-[:TEM_PALAVRA_CHAVE]-(e2:Erro)
+WHERE e1.mongo_id < e2.mongo_id
+RETURN p
+
+// Pré-requisitos entre assuntos
+MATCH p = (b:Assunto)-[:PRE_REQUISITO_DE]->(d:Assunto)
+RETURN p
+```
+
+## Prints
+
+Erros conectados por palavras-chave compartilhadas:
+
+![Erros e palavras-chave compartilhadas](prints%20Neo4j/grafo_erros_palavras_chave_compartilhadas.png)
+
+Grafo completo (usuário, erro, assunto e disciplina):
+
+![Usuário, erro, assunto e disciplina](prints%20Neo4j/grafo_usuario_erro_assunto_disciplina.png)
+
+Pré-requisitos entre assuntos:
+
+![Pré-requisitos](prints%20Neo4j/grafo_pre_requisitos.png)
+
+
 # Justificativa da Escolha do MongoDB
 
 O MongoDB foi escolhido por ser um banco de dados NoSQL orientado
