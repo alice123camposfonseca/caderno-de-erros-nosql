@@ -1,3 +1,4 @@
 pymongo
 dnspython
 python-dotenv
+neo4j

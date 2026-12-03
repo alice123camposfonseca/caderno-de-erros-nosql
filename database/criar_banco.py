@@ -29,6 +29,7 @@ exemplos = [
     # Documento 1
     {
         "codigoExemplo": True,
+        "usuarioEmail": "ana@email.com",
         "materia": "Banco de Dados NoSQL",
         "assunto": "MongoDB",
         "tipo": "conceito",
@@ -55,6 +56,7 @@ exemplos = [
     # Documento 2
     {
         "codigoExemplo": True,
+        "usuarioEmail": "ana@email.com",
         "materia": "Programação Python",
         "assunto": "Estruturas de repetição",
         "tipo": "procedimento",
@@ -76,6 +78,7 @@ exemplos = [
     # Documento 3
     {
         "codigoExemplo": True,
+        "usuarioEmail": "ana@email.com",
         "materia": "Estatística",
         "assunto": "Medidas de tendência central",
         "tipo": "calculo",
@@ -102,6 +105,7 @@ exemplos = [
     # Documento 4
     {
         "codigoExemplo": True,
+        "usuarioEmail": "ana@email.com",
         "materia": "Banco de Dados NoSQL",
         "assunto": "Documentos embutidos",
         "tipo": "interpretacao",
@@ -123,6 +127,7 @@ exemplos = [
     # Documento 5
     {
         "codigoExemplo": True,
+        "usuarioEmail": "ana@email.com",
         "materia": "Matemática",
         "assunto": "Equações do segundo grau",
         "tipo": "calculo",

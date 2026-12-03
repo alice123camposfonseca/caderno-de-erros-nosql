@@ -8,3 +8,4 @@ bcrypt
 streamlit
 pandas
 requests
+neo4j
