@@ -138,15 +138,15 @@ RETURN p
 
 Erros conectados por palavras-chave compartilhadas:
 
-![Erros e palavras-chave compartilhadas](prints%20Neo4j/grafo_erros_palavras_chave_compartilhadas.png)
+![Erros e palavras-chave compartilhadas](print%20Neo4j/grafo_erros_palavras_chave_compartilhadas.png)
 
 Grafo completo (usuário, erro, assunto e disciplina):
 
-![Usuário, erro, assunto e disciplina](prints%20Neo4j/grafo_usuario_erro_assunto_disciplina.png)
+![Usuário, erro, assunto e disciplina](print%20Neo4j/grafo_usuario_erro_assunto_disciplina.png)
 
 Pré-requisitos entre assuntos:
 
-![Pré-requisitos](prints%20Neo4j/grafo_pre_requisitos.png)
+![Pré-requisitos](print%20Neo4j/grafo_pre_requisitos.png)
 
 
 # Justificativa da Escolha do MongoDB
