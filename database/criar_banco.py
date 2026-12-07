@@ -138,6 +138,108 @@ exemplos = [
         "status": "ativo",
         "dataCriacao": datetime(2026, 10, 28),
         "revisoes": []
+    },
+
+    # ---------------------------------------------------------
+    # Erros do Bruno e da Carla (usados nas sugestões do grafo)
+    # Os assuntos e matérias são escritos EXATAMENTE como os da Ana,
+    # para o Neo4j reconhecer como o mesmo nó Assunto.
+    # ---------------------------------------------------------
+
+    # Documento 6 - Bruno (assunto em comum com a Ana)
+    {
+        "codigoExemplo": True,
+        "usuarioEmail": "bruno@email.com",
+        "materia": "Banco de Dados NoSQL",
+        "assunto": "MongoDB",
+        "tipo": "conceito",
+        "tags": ["MongoDB", "colecoes", "consultas"],
+        "descricao": "Usei find() achando que retornava um único documento.",
+        "dificuldade": 3,
+        "quantidadeErros": 2,
+        "status": "ativo",
+        "dataCriacao": datetime(2026, 11, 3),
+        "revisoes": []
+    },
+
+    # Documento 7 - Bruno (assunto em comum com a Ana)
+    {
+        "codigoExemplo": True,
+        "usuarioEmail": "bruno@email.com",
+        "materia": "Matemática",
+        "assunto": "Equações do segundo grau",
+        "tipo": "calculo",
+        "tags": ["Matemática", "equacoes", "delta"],
+        "descricao": "Errei o sinal ao calcular o delta.",
+        "dificuldade": 3,
+        "quantidadeErros": 1,
+        "status": "ativo",
+        "dataCriacao": datetime(2026, 11, 4),
+        "revisoes": []
+    },
+
+    # Documento 8 - Bruno (assunto que a Ana ainda não errou)
+    {
+        "codigoExemplo": True,
+        "usuarioEmail": "bruno@email.com",
+        "materia": "Banco de Dados NoSQL",
+        "assunto": "Índices",
+        "tipo": "conceito",
+        "tags": ["MongoDB", "indices", "desempenho"],
+        "descricao": "Não entendi por que a consulta ficou lenta sem índice.",
+        "dificuldade": 4,
+        "quantidadeErros": 2,
+        "status": "ativo",
+        "dataCriacao": datetime(2026, 11, 5),
+        "revisoes": []
+    },
+
+    # Documento 9 - Bruno (assunto que a Ana ainda não errou)
+    {
+        "codigoExemplo": True,
+        "usuarioEmail": "bruno@email.com",
+        "materia": "Matemática",
+        "assunto": "Fatoração",
+        "tipo": "procedimento",
+        "tags": ["Matemática", "fatoracao", "equacoes"],
+        "descricao": "Esqueci de colocar o fator comum em evidência.",
+        "dificuldade": 3,
+        "quantidadeErros": 2,
+        "status": "ativo",
+        "dataCriacao": datetime(2026, 11, 6),
+        "revisoes": []
+    },
+
+    # Documento 10 - Carla (assunto em comum com a Ana)
+    {
+        "codigoExemplo": True,
+        "usuarioEmail": "carla@email.com",
+        "materia": "Programação Python",
+        "assunto": "Estruturas de repetição",
+        "tipo": "procedimento",
+        "tags": ["Python", "for", "loops"],
+        "descricao": "Usei range(1, n) achando que incluía o n.",
+        "dificuldade": 2,
+        "quantidadeErros": 1,
+        "status": "ativo",
+        "dataCriacao": datetime(2026, 11, 7),
+        "revisoes": []
+    },
+
+    # Documento 11 - Carla (assunto que a Ana ainda não errou)
+    {
+        "codigoExemplo": True,
+        "usuarioEmail": "carla@email.com",
+        "materia": "Banco de Dados NoSQL",
+        "assunto": "Índices",
+        "tipo": "interpretacao",
+        "tags": ["MongoDB", "indices", "indice unico"],
+        "descricao": "Não sabia que o índice único impede e-mails repetidos.",
+        "dificuldade": 3,
+        "quantidadeErros": 1,
+        "status": "ativo",
+        "dataCriacao": datetime(2026, 11, 8),
+        "revisoes": []
     }
 
 ]
