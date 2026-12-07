@@ -148,6 +148,16 @@ Pré-requisitos entre assuntos:
 
 ![Pré-requisitos](print%20Neo4j/grafo_pre_requisitos.png)
 
+Funcionalidade baseada no grafo: sugestão de assuntos
+
+Rota GET /grafo/sugestoes (exige login). Responde: "quem erra nos mesmos assuntos que eu também erra em quais outros assuntos?". São os assuntos em que o usuário provavelmente vai ter dificuldade.
+
+A consulta percorre o caminho Usuario → Erro → Assunto ← Erro ← outro Usuario → Erro → Assunto novo, ignora os assuntos que o usuário já errou e ordena pela relevância (quanto mais assuntos em comum com o outro usuário, maior o peso).
+
+Por que o grafo: no Neo4j é uma consulta Cypher curta que segue os relacionamentos. No MongoDB seria preciso juntar a coleção erros com ela mesma duas vezes ($lookup dentro de $lookup) e depois filtrar e agrupar; o Redis não percorre relacionamentos.
+
+Para testar, o criar_banco.py inclui erros de exemplo de Ana, Bruno e Carla com assuntos em comum.
+
 
 # Justificativa da Escolha do MongoDB
 
