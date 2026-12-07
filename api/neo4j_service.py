@@ -154,3 +154,35 @@ class Neo4jService:
         """
         with self.driver.session() as sessao:
             return [linha.data() for linha in sessao.run(consulta, assunto=assunto)]
+# ---------------------------------------------------------
+    # SUGESTÕES: assuntos em que o usuário provavelmente vai errar
+    # ---------------------------------------------------------
+    def sugestoes(self, email: str) -> list:
+        consulta = """
+        // 1) Outros usuários que erraram nos MESMOS assuntos que eu
+        MATCH (eu:Usuario {email: $email})-[:COMETEU]->(:Erro)-[:SOBRE]->(comum:Assunto)
+              <-[:SOBRE]-(:Erro)<-[:COMETEU]-(outro:Usuario)
+        WHERE outro <> eu
+
+        // 2) Quantos assuntos cada um tem em comum comigo
+        //    (quanto mais parecido comigo, mais peso ele tem)
+        WITH eu, outro, count(DISTINCT comum) AS emComum
+
+        // 3) O que mais esses usuários erraram...
+        MATCH (outro)-[:COMETEU]->(:Erro)-[:SOBRE]->(sugestao:Assunto)
+
+        // 4) ...que eu ainda NÃO errei
+        WHERE NOT (eu)-[:COMETEU]->(:Erro)-[:SOBRE]->(sugestao)
+
+        // DISTINCT: se o outro errou o mesmo assunto 2 vezes, conta só 1
+        WITH DISTINCT outro, emComum, sugestao
+
+        // 5) Junta tudo por assunto sugerido e soma os pesos
+        RETURN sugestao.nome AS assunto,
+               sugestao.disciplina AS disciplina,
+               collect(DISTINCT outro.email) AS usuarios_parecidos,
+               sum(emComum) AS relevancia
+        ORDER BY relevancia DESC, assunto
+        """
+        with self.driver.session() as sessao:
+            return [linha.data() for linha in sessao.run(consulta, email=email)]
