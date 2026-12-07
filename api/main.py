@@ -342,3 +342,16 @@ def pre_requisitos_do_assunto(assunto: str):
     if not resultado:
         raise HTTPException(status_code=404, detail="Assunto não encontrado no grafo")
     return resultado
+    
+@app.get("/grafo/sugestoes")
+def sugestoes_de_assuntos(session: dict = Depends(sessao_atual)):
+    """Assuntos que usuários parecidos com você erram e você ainda não errou.
+
+    O e-mail vem da sessão no Redis (quem fez login). As sugestões vêm do
+    Neo4j, percorrendo o caminho usuário -> erro -> assunto -> erro -> usuário.
+    """
+    try:
+        resultado = neo4j_service.sugestoes(session["email"])
+    except (DriverError, Neo4jError):
+        raise HTTPException(status_code=503, detail="Neo4j indisponível")
+    return {"usuario": session["email"], "sugestoes": resultado}
