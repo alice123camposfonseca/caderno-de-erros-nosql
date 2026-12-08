@@ -151,20 +151,20 @@ Pré-requisitos entre assuntos:
 ### Neo4j: grafo carregado no Aura
 Desenho do grafo gerado a partir dos documentos do MongoDB. Cada ponto é um nó (usuário, erro, disciplina, assunto ou palavra-chave) e cada linha é um relacionamento entre eles.
 
-![Grafo no Neo4j Aura](<print neo4j/grafo-aura.png>)
+![Grafo no Neo4j Aura](print%20Neo4j/grafo-aura.png)
 
 ### Neo4j: visão geral com legenda
 Mesmo grafo na interface do Aura, com a contagem de nós e relacionamentos por tipo: `COMETEU`, `SOBRE`, `PERTENCE_A`, `TEM_PALAVRA_CHAVE` e `PRE_REQUISITO_DE`.
 
-![Visão geral do grafo com legenda](<print neo4j/grafo-visao-geral.png>)
+![Visão geral do grafo com legenda](print%20Neo4j/grafo-visao-geral.png)
 
 ### Neo4j: sugestões de revisão
 Resposta do endpoint `GET /grafo/sugestoes` para a usuária Ana.
 
-![Resposta do endpoint /grafo/sugestoes](<print neo4j/sugestoes.png>)
+![Resposta do endpoint /grafo/sugestoes](print%20Neo4j/sugestoes.png)
 
 
-Funcionalidade baseada no grafo: sugestão de assuntos
+## Funcionalidade baseada no grafo: sugestão de assuntos
 
 Rota GET /grafo/sugestoes (exige login). Responde: "quem erra nos mesmos assuntos que eu também erra em quais outros assuntos?". São os assuntos em que o usuário provavelmente vai ter dificuldade.
 
@@ -174,6 +174,27 @@ Por que o grafo: no Neo4j é uma consulta Cypher curta que segue os relacionamen
 
 Para testar, o criar_banco.py inclui erros de exemplo de Ana, Bruno e Carla com assuntos em comum.
 
+## Funcionalidade baseada no grafo: trilha de estudo
+
+Rota `GET /grafo/trilha` (exige login). Responde: "por onde devo começar a estudar cada assunto em que errei?". Para cada assunto em que o usuário errou, a rota devolve a cadeia de pré-requisitos até ele, na ordem de estudo, marcando em cada assunto se o usuário errou (`errou`). O campo `comece_por` indica o primeiro assunto da cadeia em que o usuário errou, o ponto de partida mais lógico.
+
+Exemplo para a Ana, em "Equações do segundo grau": Operações básicas → Produtos notáveis → Fatoração → Equações do segundo grau. Ela errou Produtos notáveis e o próprio assunto, então `comece_por` é Produtos notáveis.
+
+Por que o grafo: os pré-requisitos são relações `PRE_REQUISITO_DE` entre assuntos, formando cadeias de 3 a 4 níveis por disciplina. Seguir uma cadeia é percorrer um caminho no grafo, com uma consulta Cypher curta, e ela funciona para qualquer tamanho de cadeia. No MongoDB seria preciso guardar os pré-requisitos como listas dentro dos documentos e percorrê-los com `$graphLookup` ou vários `$lookup`, o que é mais trabalhoso.
+
+Para testar: carregue o grafo com `python database/carregar_grafo.py`, faça login como Ana e execute `GET /grafo/trilha`. O script `python database/trilha_estudo.py` mostra a mesma trilha no terminal.
+
+Resposta da rota para a usuária Ana:
+
+![Resposta da rota /grafo/trilha](print%20Neo4j/trilha_estudo_api.png)
+
+Script da trilha executado no terminal:
+
+![Script trilha_estudo.py](print%20Neo4j/trilha_estudo_terminal.png)
+
+Cadeias de pré-requisitos no Neo4j Aura:
+
+![Trilhas no Neo4j Aura](print%20Neo4j/trilha_grafo_aura.png)
 
 # Justificativa da Escolha do MongoDB
 
