@@ -196,6 +196,24 @@ Cadeias de pré-requisitos no Neo4j Aura:
 
 ![Trilhas no Neo4j Aura](print%20Neo4j/trilha_grafo_aura.png)
 
+## O que o grafo faz que MongoDB/Redis não fazem facilmente
+
+**Pergunta:** qual funcionalidade pode ser implementada a partir de um grafo que não poderia ser facilmente implementada com MongoDB/Redis?
+
+**Resposta:** a recomendação de assuntos por usuários parecidos (`GET /grafo/sugestoes`). Ela precisa seguir relacionamentos por vários saltos e contar coincidências pelo caminho:
+
+`Usuario → Erro → Assunto ← Erro ← outro Usuario → Erro → Assunto novo`
+
+| Banco | Como seria a funcionalidade |
+|---|---|
+| **Neo4j** | Uma consulta Cypher curta que descreve esse caminho. O banco segue os relacionamentos, e a relevância é a contagem de assuntos em comum. |
+| **MongoDB** | É possível, mas exige juntar a coleção `erros` com ela mesma duas vezes (`$lookup` dentro de `$lookup`), agrupar por usuário, calcular a sobreposição entre usuários, descartar os assuntos que o usuário já errou e ordenar. O resultado é um pipeline longo, difícil de ler e de manter. |
+| **Redis** | Não percorre relacionamentos. Seria preciso montar e manter manualmente conjuntos por usuário e por assunto, e calcular as interseções na aplicação. |
+
+**Conclusão:** o MongoDB e o Redis não tornam isso impossível, mas a complexidade cresce a cada salto no caminho. No grafo, os relacionamentos são guardados como relacionamentos, então seguir mais um salto é acrescentar um trecho à consulta.
+
+A trilha de estudo (`GET /grafo/trilha`) é um segundo exemplo, mais simples: o MongoDB tem o `$graphLookup` para percorrer cadeias de pré-requisitos, mas no Neo4j a mesma cadeia é uma consulta de caminho direta.
+
 # Justificativa da Escolha do MongoDB
 
 O MongoDB foi escolhido por ser um banco de dados NoSQL orientado
