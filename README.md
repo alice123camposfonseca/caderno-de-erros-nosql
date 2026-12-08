@@ -148,6 +148,22 @@ Pré-requisitos entre assuntos:
 
 ![Pré-requisitos](print%20Neo4j/grafo_pre_requisitos.png)
 
+### Neo4j: grafo carregado no Aura
+Desenho do grafo gerado a partir dos documentos do MongoDB. Cada ponto é um nó (usuário, erro, disciplina, assunto ou palavra-chave) e cada linha é um relacionamento entre eles.
+
+![Grafo no Neo4j Aura](<print neo4j/grafo-aura.png>)
+
+### Neo4j: visão geral com legenda
+Mesmo grafo na interface do Aura, com a contagem de nós e relacionamentos por tipo: `COMETEU`, `SOBRE`, `PERTENCE_A`, `TEM_PALAVRA_CHAVE` e `PRE_REQUISITO_DE`.
+
+![Visão geral do grafo com legenda](<print neo4j/grafo-visao-geral.png>)
+
+### Neo4j: sugestões de revisão
+Resposta do endpoint `GET /grafo/sugestoes` para a usuária Ana.
+
+![Resposta do endpoint /grafo/sugestoes](<print neo4j/sugestoes.png>)
+
+
 Funcionalidade baseada no grafo: sugestão de assuntos
 
 Rota GET /grafo/sugestoes (exige login). Responde: "quem erra nos mesmos assuntos que eu também erra em quais outros assuntos?". São os assuntos em que o usuário provavelmente vai ter dificuldade.
