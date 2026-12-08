@@ -24,6 +24,7 @@ WITH DISTINCT u, alvo
 // 2) Assunto mais básico da mesma disciplina: ninguém é pré-requisito dele
 MATCH (raiz:Assunto {disciplina: alvo.disciplina})
 WHERE NOT ()-[:PRE_REQUISITO_DE]->(raiz)
+AND raiz <> alvo   // se o próprio assunto já é o mais básico, não há caminho
 
 // 3) ALGORITMO: caminho mais curto da raiz até o assunto com erro,
 //    seguindo os pré-requisitos (de 1 até 10 níveis)
