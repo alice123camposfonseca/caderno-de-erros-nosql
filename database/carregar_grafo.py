@@ -38,9 +38,19 @@ driver.verify_connectivity()
 # e pequena, só para o grafo ter caminhos entre assuntos.
 # Formato: (disciplina, assunto_base, assunto_que_depende_dele)
 PRE_REQUISITOS = [
-    ("Banco de Dados NoSQL", "MongoDB", "Documentos embutidos"),
+    # Matemática: Operações básicas -> Produtos notáveis -> Fatoração -> Equações
+    ("Matemática", "Operações básicas", "Produtos notáveis"),
+    ("Matemática", "Produtos notáveis", "Fatoração"),
+    ("Matemática", "Fatoração", "Equações do segundo grau"),
+    # Programação Python: Variáveis -> Condicionais -> Repetição
+    ("Programação Python", "Variáveis", "Estruturas condicionais"),
     ("Programação Python", "Estruturas condicionais", "Estruturas de repetição"),
-    ("Matemática", "Produtos notáveis", "Equações do segundo grau"),
+    # Banco de Dados NoSQL: Modelo de dados -> MongoDB -> (Documentos embutidos, Índices)
+    ("Banco de Dados NoSQL", "Modelo de dados", "MongoDB"),
+    ("Banco de Dados NoSQL", "MongoDB", "Documentos embutidos"),
+    ("Banco de Dados NoSQL", "MongoDB", "Índices"),
+    # Estatística: Frações -> Média aritmética -> Medidas de tendência central
+    ("Estatística", "Frações", "Média aritmética"),
     ("Estatística", "Média aritmética", "Medidas de tendência central"),
 ]
 
