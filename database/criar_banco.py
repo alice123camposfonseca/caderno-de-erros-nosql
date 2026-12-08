@@ -240,6 +240,22 @@ exemplos = [
         "status": "ativo",
         "dataCriacao": datetime(2026, 11, 8),
         "revisoes": []
+    },
+
+    # Documento 12 - Ana (assunto-base da trilha de Equações do segundo grau)
+    {
+        "codigoExemplo": True,
+        "usuarioEmail": "ana@email.com",
+        "materia": "Matemática",
+        "assunto": "Produtos notáveis",
+        "tipo": "calculo",
+        "tags": ["Matemática", "produtos notaveis", "quadrado da soma"],
+        "descricao": "Esqueci o termo do meio no quadrado da soma: (a + b)² não é a² + b².",
+        "dificuldade": 3,
+        "quantidadeErros": 2,
+        "status": "ativo",
+        "dataCriacao": datetime(2026, 11, 10),
+        "revisoes": []
     }
 
 ]

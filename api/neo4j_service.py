@@ -10,18 +10,25 @@ Papel de cada banco:
 """
 from neo4j import GraphDatabase
 
-# Pré-requisitos entre assuntos. Não existem no MongoDB: são conhecimento
-# sobre os assuntos. É a mesma lista do database/carregar_grafo.py.
 # Formato: (disciplina, assunto_base, assunto_que_depende_dele)
 PRE_REQUISITOS = [
-    ("Banco de Dados NoSQL", "MongoDB", "Documentos embutidos"),
+    # Matemática: Operações básicas -> Produtos notáveis -> Fatoração -> Equações
+    ("Matemática", "Operações básicas", "Produtos notáveis"),
+    ("Matemática", "Produtos notáveis", "Fatoração"),
+    ("Matemática", "Fatoração", "Equações do segundo grau"),
+    # Programação Python: Variáveis -> Condicionais -> Repetição
+    ("Programação Python", "Variáveis", "Estruturas condicionais"),
     ("Programação Python", "Estruturas condicionais", "Estruturas de repetição"),
-    ("Matemática", "Produtos notáveis", "Equações do segundo grau"),
+    # Banco de Dados NoSQL: Modelo de dados -> MongoDB -> (Documentos embutidos, Índices)
+    ("Banco de Dados NoSQL", "Modelo de dados", "MongoDB"),
+    ("Banco de Dados NoSQL", "MongoDB", "Documentos embutidos"),
+    ("Banco de Dados NoSQL", "MongoDB", "Índices"),
+    # Estatística: Frações -> Média aritmética -> Medidas de tendência central
+    ("Estatística", "Frações", "Média aritmética"),
     ("Estatística", "Média aritmética", "Medidas de tendência central"),
 ]
 
-# MERGE = "cria se não existir, senão reutiliza". É ele que faz duas tags
-# iguais virarem o mesmo nó, e evita duplicar nós ao sincronizar de novo.
+
 CYPHER_ERRO = """
 MERGE (u:Usuario {email: $email})
 MERGE (d:Disciplina {nome: $materia})
@@ -68,14 +75,10 @@ class Neo4jService:
     # ---------------------------------------------------------
     def sincronizar(self, documentos: list) -> dict:
         with self.driver.session() as sessao:
-            # execute_write roda tudo em UMA transação: ou o grafo é todo
-            # recriado, ou nada muda. Sem isso, uma falha no meio deixaria o
-            # grafo apagado pela metade.
             return sessao.execute_write(self._recriar_grafo, documentos)
 
     @staticmethod
     def _recriar_grafo(tx, documentos):
-        # Começa do zero (as constraints continuam existindo)
         tx.run("MATCH (n) DETACH DELETE n")
 
         carregados = 0
@@ -139,9 +142,6 @@ class Neo4jService:
     # PRÉ-REQUISITOS: navega um salto nos dois sentidos da relação
     # ---------------------------------------------------------
     def pre_requisitos(self, assunto: str) -> list:
-        # toLower nos dois lados: "mongodb" encontra "MongoDB".
-        # Pode voltar mais de uma linha se o mesmo nome existir em
-        # disciplinas diferentes (por isso o Assunto é único por nome + disciplina).
         consulta = """
         MATCH (a:Assunto)
         WHERE toLower(a.nome) = toLower($assunto)
@@ -154,7 +154,8 @@ class Neo4jService:
         """
         with self.driver.session() as sessao:
             return [linha.data() for linha in sessao.run(consulta, assunto=assunto)]
-# ---------------------------------------------------------
+
+ # ---------------------------------------------------------
     # SUGESTÕES: assuntos em que o usuário provavelmente vai errar
     # ---------------------------------------------------------
     def sugestoes(self, email: str) -> list:
@@ -183,6 +184,43 @@ class Neo4jService:
                collect(DISTINCT outro.email) AS usuarios_parecidos,
                sum(emComum) AS relevancia
         ORDER BY relevancia DESC, assunto
+        """
+        with self.driver.session() as sessao:
+            return [linha.data() for linha in sessao.run(consulta, email=email)]
+
+    # ---------------------------------------------------------
+    # TRILHA DE ESTUDO (entrega 5): análise de caminhos
+    # ---------------------------------------------------------
+    def trilha(self, email: str) -> list:
+        # Mesma consulta do database/trilha_estudo.py. Para cada assunto em
+        # que o usuário errou, o algoritmo shortestPath acha o caminho de
+        # pré-requisitos desde o assunto mais básico, e o primeiro passo com
+        # erro indica por onde começar a revisar.
+        consulta = """
+        // 1) Assuntos em que o usuário tem erro
+        MATCH (u:Usuario {email: $email})-[:COMETEU]->(:Erro)-[:SOBRE]->(alvo:Assunto)
+        WITH DISTINCT u, alvo
+
+        // 2) Assunto mais básico da mesma disciplina (sem pré-requisito)
+        MATCH (raiz:Assunto {disciplina: alvo.disciplina})
+        WHERE NOT ()-[:PRE_REQUISITO_DE]->(raiz)
+          AND raiz <> alvo
+
+        // 3) ALGORITMO: caminho mais curto pelos pré-requisitos
+        MATCH caminho = shortestPath((raiz)-[:PRE_REQUISITO_DE*1..10]->(alvo))
+
+        // 4) Em cada passo: o usuário errou ali?
+        WITH alvo, [n IN nodes(caminho) | {
+                 assunto: n.nome,
+                 errou: EXISTS { (u)-[:COMETEU]->(:Erro)-[:SOBRE]->(n) }
+             }] AS trilha
+
+        // 5) Primeiro passo com erro = por onde começar
+        RETURN alvo.disciplina AS disciplina,
+               alvo.nome AS assunto,
+               trilha,
+               [passo IN trilha WHERE passo.errou][0].assunto AS comece_por
+        ORDER BY disciplina, assunto
         """
         with self.driver.session() as sessao:
             return [linha.data() for linha in sessao.run(consulta, email=email)]

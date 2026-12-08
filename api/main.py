@@ -342,7 +342,7 @@ def pre_requisitos_do_assunto(assunto: str):
     if not resultado:
         raise HTTPException(status_code=404, detail="Assunto não encontrado no grafo")
     return resultado
-    
+
 @app.get("/grafo/sugestoes")
 def sugestoes_de_assuntos(session: dict = Depends(sessao_atual)):
     """Assuntos que usuários parecidos com você erram e você ainda não errou.
@@ -355,3 +355,17 @@ def sugestoes_de_assuntos(session: dict = Depends(sessao_atual)):
     except (DriverError, Neo4jError):
         raise HTTPException(status_code=503, detail="Neo4j indisponível")
     return {"usuario": session["email"], "sugestoes": resultado}
+
+
+@app.get("/grafo/trilha")
+def trilha_de_estudo(session: dict = Depends(sessao_atual)):
+    """Entrega 5: trilha de pré-requisitos até cada assunto em que você errou.
+
+    Usa o algoritmo de caminho mais curto do Neo4j (shortestPath) e indica,
+    em cada trilha, o primeiro assunto com erro: por onde começar a revisar.
+    """
+    try:
+        resultado = neo4j_service.trilha(session["email"])
+    except (DriverError, Neo4jError):
+        raise HTTPException(status_code=503, detail="Neo4j indisponível")
+    return {"usuario": session["email"], "trilhas": resultado}
