@@ -180,7 +180,9 @@ Rota `GET /grafo/trilha` (exige login). Responde: "por onde devo começar a estu
 
 Exemplo para a Ana, em "Equações do segundo grau": Operações básicas → Produtos notáveis → Fatoração → Equações do segundo grau. Ela errou Produtos notáveis e o próprio assunto, então `comece_por` é Produtos notáveis.
 
-Por que o grafo: os pré-requisitos são relações `PRE_REQUISITO_DE` entre assuntos, formando cadeias de 3 a 4 níveis por disciplina. Seguir uma cadeia é percorrer um caminho no grafo, com uma consulta Cypher curta, e ela funciona para qualquer tamanho de cadeia. No MongoDB seria preciso guardar os pré-requisitos como listas dentro dos documentos e percorrê-los com `$graphLookup` ou vários `$lookup`, o que é mais trabalhoso.
+Algoritmo: a rota usa o `shortestPath` (caminho mais curto) do Neo4j para montar a trilha de pré-requisitos até cada assunto errado.
+
+Por que o grafo: os pré-requisitos são relações `PRE_REQUISITO_DE` entre assuntos, formando cadeias de 3 a 4 níveis por disciplina. No MongoDB, o `$graphLookup` percorre cadeias recursivas, mas não há um operador pronto de caminho mais curto, e os pré-requisitos teriam de ficar como listas dentro dos documentos.
 
 Para testar: carregue o grafo com `python database/carregar_grafo.py`, faça login como Ana e execute `GET /grafo/trilha`. O script `python database/trilha_estudo.py` mostra a mesma trilha no terminal.
 
@@ -212,7 +214,7 @@ Cadeias de pré-requisitos no Neo4j Aura:
 
 **Conclusão:** o MongoDB e o Redis não tornam isso impossível, mas a complexidade cresce a cada salto no caminho. No grafo, os relacionamentos são guardados como relacionamentos, então seguir mais um salto é acrescentar um trecho à consulta.
 
-A trilha de estudo (`GET /grafo/trilha`) é um segundo exemplo, mais simples: o MongoDB tem o `$graphLookup` para percorrer cadeias de pré-requisitos, mas no Neo4j a mesma cadeia é uma consulta de caminho direta.
+A trilha de estudo (`GET /grafo/trilha`) é um segundo exemplo: o Cypher traz o `shortestPath` pronto, enquanto o MongoDB tem o `$graphLookup`, que percorre cadeias recursivas mas não tem operador equivalente de caminho mais curto.
 
 # Justificativa da Escolha do MongoDB
 
